@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#12141c">
+<title>Save Manager</title>
+<link rel="stylesheet" href="css/shared.css">
+<link rel="stylesheet" href="css/save.css">
+</head>
+<body>
+<header>
+  <div class="brand">
+    <a class="btn" id="home" href="index.html" title="Inicio" aria-label="Inicio">⌂</a>
+    <h1>Save <span>Manager</span></h1>
+  </div>
+  <select id="lang" class="lang"><option value="es">Castellano</option><option value="en">English</option></select>
+</header>
+<main>
+  <label class="drop" id="drop" for="file" tabindex="0">
+    <input type="file" id="file" hidden>
+    <span id="dropText"></span>
+    <small id="dropHint"></small>
+  </label>
+  <div class="status" id="status" hidden></div>
+
+  <div id="app" hidden>
+    <section class="banner" id="banner"></section>
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <section id="panel"></section>
+  </div>
+</main>
+<div class="modal" id="modal" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+<footer><span id="foot"></span></footer>
+<script src="js/shared.js"></script>
+<script src="js/teamsheet-data.js"></script>
+<script type="module" src="js/save.js"></script>
+</body>
+</html>
