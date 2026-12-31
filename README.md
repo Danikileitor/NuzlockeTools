@@ -33,6 +33,8 @@ Calcula el daño de cualquier movimiento para la generación elegida (Gen 1 a 9)
 ### Save Manager
 Sube un archivo de guardado de cualquier juego (1.ª a 9.ª generación) y consulta entrenador, equipo, cajas del PC, mochila y Pokédex. Puedes editar el entrenador (nombre, dinero, tiempo, medallas...) y los Pokémon de las cajas (incluida la importación desde formato Showdown), y descargar el guardado modificado. Todo se procesa en tu navegador: el archivo no se sube a ningún sitio. Haz siempre una copia de seguridad antes de editar.
 
+**Mapa:** muestra un mapa esquemático de la región con una marca por zona; las zonas donde has capturado Pokémon se marcan en azul (con el número de capturas) y al pulsarlas ves esos Pokémon. El lugar sale del dato «lugar de captura» de cada Pokémon en la partida (Gen 3 en adelante). Hay mapa para Rubí/Zafiro/Esmeralda (Hoenn), Rojo Fuego/Verde Hoja (Kanto) y Diamante/Perla/Platino (Sinnoh); en el resto de juegos se listan los lugares agrupados. Los mapas son esquemas propios generados a partir de las rejillas de zonas de los proyectos de decompilación de [pret](https://github.com/pret) (`www/js/map-data.js`), sin usar arte de Nintendo. Las cuevas y otros lugares sin casilla en esa rejilla aparecen en una lista bajo el mapa.
+
 Usa [PKHeX](https://github.com/kwsch/PKHeX) compilado a WebAssembly (paquete npm [`pkhex`](https://www.npmjs.com/package/pkhex) 26.1.22, GPL-3.0), incluido en `www/js/vendor/pkhex/` (ver su `README.txt`). Con esta versión del paquete **no** se guardan los cambios en la mochila ni en la Pokédex, y no se pueden editar los Pokémon del equipo (solo los de las cajas), por eso esas secciones son de solo lectura.
 
 ## Estructura
@@ -42,6 +44,7 @@ www/
   *.html                     Una página por herramienta
   css/                       shared.css + un CSS por página
   js/                        shared.js + un JS por página
+  js/map-data.js             Rejillas de zonas por región para el mapa del Save Manager
   js/teamsheet-data.js       Datos por generación (especies, movimientos, objetos, naturalezas) y traducciones
   js/nuzlocke-data.js        Datos de zonas y capturas por juego
   js/sets/                   Sets de ejemplo por generación para la calculadora
