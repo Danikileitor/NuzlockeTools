@@ -26,7 +26,7 @@ const I = {
     loadEngine:'Cargando el motor PKHeX (unos 23 MB sin comprimir, solo la primera vez)…', reading:'Leyendo la partida…',
     errEngine:'No se pudo cargar el motor PKHeX: ', errFormat:'No se reconoce el formato del archivo. Prueba con el archivo de guardado de la partida (.sav, .srm, .dsv, .dat…), no con la ROM ni con un estado de guardado del emulador.', errRead:'No se pudo leer la partida: ',
     tabs:{trainer:'Entrenador', team:'Equipo', map:'Mapa', pc:'PC', bag:'Mochila', dex:'Pokédex'},
-    mapNote:'Mapa esquemático de la región con una marca por cada zona. Las zonas donde has capturado Pokémon se marcan en azul; púlsalas para ver cuáles. El lugar sale del dato «lugar de captura» de cada Pokémon en la partida.', mapNoRegion:'Este juego no tiene mapa en la web todavía (solo Rubí/Zafiro/Esmeralda, Rojo Fuego/Verde Hoja y Diamante/Perla/Platino). Aquí tienes los lugares de captura agrupados.', mapNoMeta:'Esta generación no guarda el lugar de captura de los Pokémon.', mapZones:'zonas con capturas', mapPick:'Pulsa una marca azul para ver los Pokémon capturados allí.', mapOther:'Otros lugares (sin marca en el mapa)', mapLoading:'Leyendo los lugares de captura…', mapEmpty:'No hay Pokémon con lugar de captura.',
+    mapNote:'Mapa esquemático de la región con una marca por cada zona. Las zonas donde has capturado Pokémon se marcan en azul; púlsalas para ver cuáles. El lugar sale del dato «lugar de captura» de cada Pokémon en la partida.', mapNoRegion:'Este juego no tiene mapa en la web todavía (solo Rubí/Zafiro/Esmeralda, Rojo Fuego/Verde Hoja, Cristal y Diamante/Perla/Platino). Aquí tienes los lugares de captura agrupados.', mapNoMeta:'Este juego no guarda el lugar de captura de los Pokémon (en Gen 2 solo Cristal).', mapZones:'zonas con capturas', mapPick:'Pulsa una marca azul para ver los Pokémon capturados allí.', mapOther:'Otros lugares (sin marca en el mapa)', mapLoading:'Leyendo los lugares de captura…', mapEmpty:'No hay Pokémon con lugar de captura.',
     download:'Descargar guardado', another:'Cargar otra partida', unsaved:'Cambios sin descargar', saved:'Sin cambios',
     played:'Tiempo de juego', money:'Dinero', id:'ID', badges:'Medallas', pokemon:'Pokémon', shinies:'Shiny', dexSeen:'Vistos', dexCaught:'Capturados', eggs:'Huevos',
     lv:'Nv.', ability:'Habilidad', nature:'Naturaleza', item:'Objeto', noItem:'Sin objeto', stats:['PS', 'Ataque', 'Defensa', 'At. Esp.', 'Def. Esp.', 'Velocidad'], statsS:['PS','Atq','Def','AtE','DfE','Vel'], total:'Total',
@@ -46,7 +46,7 @@ const I = {
     loadEngine:'Loading the PKHeX engine (about 23 MB uncompressed, first time only)…', reading:'Reading the save…',
     errEngine:'Could not load the PKHeX engine: ', errFormat:'File format not recognised. Use the game’s save file (.sav, .srm, .dsv, .dat…), not the ROM or an emulator save state.', errRead:'Could not read the save: ',
     tabs:{trainer:'Trainer', team:'Team', map:'Map', pc:'PC', bag:'Bag', dex:'Pokédex'},
-    mapNote:'Schematic region map with a marker per zone. Zones where you caught Pokémon are blue; click them to see which. The place comes from each Pokémon\'s "met location" in the save.', mapNoRegion:'This game has no map on the site yet (only Ruby/Sapphire/Emerald, FireRed/LeafGreen and Diamond/Pearl/Platinum). Here are the capture locations grouped.', mapNoMeta:'This generation does not store where Pokémon were caught.', mapZones:'zones with captures', mapPick:'Click a blue marker to see the Pokémon caught there.', mapOther:'Other places (not on the map)', mapLoading:'Reading capture locations…', mapEmpty:'No Pokémon with a capture location.',
+    mapNote:'Schematic region map with a marker per zone. Zones where you caught Pokémon are blue; click them to see which. The place comes from each Pokémon\'s "met location" in the save.', mapNoRegion:'This game has no map on the site yet (only Ruby/Sapphire/Emerald, FireRed/LeafGreen, Crystal and Diamond/Pearl/Platinum). Here are the capture locations grouped.', mapNoMeta:'This game does not store where Pokémon were caught (in Gen 2 only Crystal).', mapZones:'zones with captures', mapPick:'Click a blue marker to see the Pokémon caught there.', mapOther:'Other places (not on the map)', mapLoading:'Reading capture locations…', mapEmpty:'No Pokémon with a capture location.',
     download:'Download save', another:'Load another save', unsaved:'Unsaved changes', saved:'No changes',
     played:'Play time', money:'Money', id:'ID', badges:'Badges', pokemon:'Pokémon', shinies:'Shiny', dexSeen:'Seen', dexCaught:'Caught', eggs:'Eggs',
     lv:'Lv.', ability:'Ability', nature:'Nature', item:'Item', noItem:'No item', stats:['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'], statsS:['HP','Atk','Def','SpA','SpD','Spe'], total:'Total',
@@ -349,51 +349,52 @@ function tabTeam(p) {
 }
 
 /* ---------- Mapa (lugares de captura) ---------- */
-const MAP_OF = {R:'hoenn', S:'hoenn', E:'hoenn', FR:'kanto', LG:'kanto', D:'sinnoh', P:'sinnoh', Pt:'sinnoh'};
+const MAP_OF = {R:['hoenn'], S:['hoenn'], E:['hoenn'], FR:['kanto'], LG:['kanto'], C:['johto', 'kantoc'], D:['sinnoh'], P:['sinnoh'], Pt:['sinnoh']};
+const MAP_TITLE = {hoenn:'Hoenn', kanto:'Kanto', johto:'Johto', kantoc:'Kanto', sinnoh:'Sinnoh'};
 const locKey = n => String(n || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function metMons() {
   if (metCache) return metCache;
   const out = [];
   party().forEach(({d}) => out.push({d, where:t('tabs').team}));
   mons.forEach(m => { const d = fixMon(api.save.pokemon.get(h, m.box, m.slot)); if (ok(d)) out.push({d, where:`${t('box')} ${m.box + 1}`}); });
-  return (metCache = out.filter(x => !x.d.isEgg && x.d.metLocationName && !/^\(?none\)?$/i.test(x.d.metLocationName)));
+  return (metCache = out.filter(x => !x.d.isEgg && x.d.metLocationName && !/^\(?(none|0)\)?$/i.test(x.d.metLocationName)));
 }
 function tabMap(p) {
-  if (gen < 3) { p.append(note(t('mapNoMeta'))); return; }
+  if (gen < 2 || (gen === 2 && code !== 'C')) { p.append(note(t('mapNoMeta'))); return; }
   p.append(note(t('mapNote')));
   const all = metMons(), byLoc = new Map();
   all.forEach(x => { const k = locKey(x.d.metLocationName); if (!byLoc.has(k)) byLoc.set(k, {name:x.d.metLocationName, list:[]}); byLoc.get(k).list.push(x); });
-  const reg = (window.REGION_MAPS || {})[MAP_OF[code]];
+  const regs = (MAP_OF[code] || []).map(k => [k, (window.REGION_MAPS || {})[k]]).filter(r => r[1]);
   const detail = el('div', {class:'mapdetail'});
   const showList = (title, list) => { detail.replaceChildren(el('h3', {text:`${title} (${list.length})`}), el('div', {class:'cards'}, list.map(x => monCard(x.d, {actions:el('div', {class:'macts'}, el('small', {text:`${x.where} · ${t('lv')} ${x.d.metLevel || '?'}`}))})))); };
   if (!all.length) { p.append(note(t('mapEmpty'))); return; }
-  const used = new Set();
-  if (reg) {
-    const C = 20, ns = 'http://www.w3.org/2000/svg';
-    const S = (tag, a) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
-    let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0;
-    reg.z.forEach(([, , pts]) => { for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i] + 1); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1] + 1); } });
-    x0 = Math.max(0, x0 - 1); y0 = Math.max(0, y0 - 1); x1 = Math.min(reg.w, x1 + 1); y1 = Math.min(reg.h, y1 + 1);
-    const svg = S('svg', {viewBox:`${x0 * C} ${y0 * C} ${(x1 - x0) * C} ${(y1 - y0) * C}`, class:'regmap', role:'img'});
-    svg.append(S('rect', {x:x0 * C, y:y0 * C, width:(x1 - x0) * C, height:(y1 - y0) * C, class:'sea'}));
-    const marks = [];
+  const used = new Set(), ns = 'http://www.w3.org/2000/svg';
+  const S = (tag, a) => { const e = document.createElementNS(ns, tag); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const bar = el('div', {class:'mapbar'}), wraps = [];
+  regs.forEach(([key, reg]) => {
+    const C = reg.cs; let vb = [0, 0, reg.iw, reg.ih];
+    if (!reg.img) { let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; reg.z.forEach(([, , pts]) => { for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i] + 1); y0 = Math.min(y0, pts[i + 1]); y1 = Math.max(y1, pts[i + 1] + 1); } }); vb = [Math.max(0, x0 - 1) * C, Math.max(0, y0 - 1) * C, (Math.min(reg.w, x1 + 1) - Math.max(0, x0 - 1)) * C, (Math.min(reg.h, y1 + 1) - Math.max(0, y0 - 1)) * C]; }
+    const svg = S('svg', {viewBox:vb.join(' '), class:'regmap', role:'img'});
+    if (reg.img) { const im = S('image', {href:reg.img, x:0, y:0, width:reg.iw, height:reg.ih}); im.style.imageRendering = 'pixelated'; svg.append(im); }
+    else { svg.append(S('rect', {x:vb[0], y:vb[1], width:vb[2], height:vb[3], class:'sea'})); reg.z.forEach(([, kind, pts]) => { for (let i = 0; i < pts.length; i += 2) svg.append(S('rect', {x:pts[i] * C, y:pts[i + 1] * C, width:C, height:C, class:'z z' + kind})); }); }
+    const marks = [], R = Math.max(2.5, reg.iw / 60);
     reg.z.forEach(([name, kind, pts]) => {
-      for (let i = 0; i < pts.length; i += 2) svg.append(S('rect', {x:pts[i] * C, y:pts[i + 1] * C, width:C, height:C, class:'z z' + kind}));
       const k = locKey(name), hit = byLoc.get(k);
       if (hit) used.add(k);
       let cx = 0, cy = 0, n = pts.length / 2; for (let i = 0; i < pts.length; i += 2) { cx += pts[i]; cy += pts[i + 1]; } cx /= n; cy /= n;
       let bx = pts[0], by = pts[1], bd = 1e9; for (let i = 0; i < pts.length; i += 2) { const dd = (pts[i] - cx) ** 2 + (pts[i + 1] - cy) ** 2; if (dd < bd) { bd = dd; bx = pts[i]; by = pts[i + 1]; } }
-      const g = S('g', {class:'mk' + (hit ? ' got' : ''), transform:`translate(${bx * C + C / 2},${by * C + C / 2})`, tabindex:hit ? 0 : -1});
-      const ti = S('title', {}); ti.textContent = name + (hit ? ` (${hit.list.length})` : ''); g.append(ti, S('circle', {r:hit ? 8 : 4}));
-      if (hit) { const tx = S('text', {y:3.5, 'text-anchor':'middle'}); tx.textContent = hit.list.length; g.append(tx); const go = () => { svg.querySelectorAll('.mk.sel').forEach(e => e.classList.remove('sel')); g.classList.add('sel'); showList(name, hit.list); }; g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
+      const g = S('g', {class:'mk' + (hit ? ' got' : ''), transform:`translate(${reg.ox + bx * C + C / 2},${reg.oy + by * C + C / 2})`, tabindex:hit ? 0 : -1});
+      const ti = S('title', {}); ti.textContent = name + (hit ? ` (${hit.list.length})` : ''); g.append(ti, S('circle', {r:hit ? R * 1.7 : R * .8}));
+      if (hit) { const tx = S('text', {y:R * .6, 'text-anchor':'middle'}); tx.style.fontSize = R * 1.7 + 'px'; tx.textContent = hit.list.length; g.append(tx); const go = () => { wraps.forEach(w => w.querySelectorAll('.mk.sel').forEach(e => e.classList.remove('sel'))); g.classList.add('sel'); showList(name, hit.list); }; g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
       marks.push(g);
     });
     marks.sort((a, b) => a.classList.contains('got') - b.classList.contains('got')).forEach(g => svg.append(g));
-    p.append(el('div', {class:'mapbar'}, el('b', {text:`${used.size}`}), ' ' + t('mapZones')), el('div', {class:'mapwrap'}, svg));
-  } else p.append(note(t('mapNoRegion')));
+    const w = el('div', {class:'mapwrap'}, regs.length > 1 ? el('h3', {class:'maptitle', text:MAP_TITLE[key]}) : '', svg); wraps.push(w);
+  });
+  if (regs.length) { bar.append(el('b', {text:`${used.size}`}), ' ' + t('mapZones')); p.append(bar, ...wraps); } else p.append(note(t('mapNoRegion')));
   const rest = [...byLoc.entries()].filter(([k]) => !used.has(k)).map(([, v]) => v).sort((a, b) => a.name.localeCompare(b.name));
   p.append(detail);
-  if (!detail.childElementCount) detail.append(note(reg ? t('mapPick') : ''));
+  if (regs.length) detail.append(note(t('mapPick')));
   if (rest.length) p.append(el('h3', {class:'maprest', text:t('mapOther')}), el('div', {class:'locs'}, rest.map(v => el('button', {class:'btn', type:'button', text:`${v.name} (${v.list.length})`, onclick:() => showList(v.name, v.list)}))));
 }
 
