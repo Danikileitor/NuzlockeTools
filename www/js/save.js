@@ -63,6 +63,7 @@ const I = {
   }
 };
 const t = k => I[lang][k];
+const gameName = c => lang === 'es' && GAMES_ES[c] ? GAMES_ES[c] : (GAMES[c] || [c])[0];
 
 /* ---------- Datos del sitio (nombres en castellano, tipos, movimientos) ---------- */
 const TYPE_ES = {Normal:'Normal',Fire:'Fuego',Water:'Agua',Electric:'Eléctrico',Grass:'Planta',Ice:'Hielo',Fighting:'Lucha',Poison:'Veneno',Ground:'Tierra',Flying:'Volador',Psychic:'Psíquico',Bug:'Bicho',Rock:'Roca',Ghost:'Fantasma',Dragon:'Dragón',Dark:'Siniestro',Steel:'Acero',Fairy:'Hada'};
@@ -90,6 +91,7 @@ const typesOf = name => { const s = spData(name); return s ? s.t : []; };
 const typeChip = x => el('span', {class:'type', text:trType(x), style:`background:${TYPE_COLORS[x] || '#666'}`});
 
 /* ---------- Juegos ---------- */
+const GAMES_ES = {RD:'Rojo',GN:'Verde',BU:'Azul',YW:'Amarillo',GD:'Oro',SI:'Plata',C:'Cristal',R:'Rubí',S:'Zafiro',E:'Esmeralda',FR:'Rojo Fuego',LG:'Verde Hoja',CXD:'Colosseum / XD',D:'Diamante',P:'Perla',Pt:'Platino',HG:'Oro HeartGold',SS:'Plata SoulSilver',W:'Blanco',B:'Negro',W2:'Blanco 2',B2:'Negro 2',X:'X',Y:'Y',AS:'Zafiro Alfa',OR:'Rubí Omega',SN:'Sol',MN:'Luna',US:'Ultrasol',UM:'Ultraluna',GP:'¡Vamos, Pikachu!',GE:'¡Vamos, Eevee!',SW:'Espada',SH:'Escudo',BD:'Diamante Brillante',SP:'Perla Reluciente',PLA:'Leyendas Pokémon: Arceus',SL:'Escarlata',VL:'Púrpura'};
 const GAMES = {RD:['Red','#e8392d'],GN:['Green','#3fae49'],BU:['Blue','#3a78d8'],YW:['Yellow','#d9b72e'],GD:['Gold','#c9a227'],SI:['Silver','#8f9bb0'],C:['Crystal','#4fb3d6'],R:['Ruby','#c0332c'],S:['Sapphire','#2b5fb8'],E:['Emerald','#2e9a5b'],FR:['FireRed','#e4572e'],LG:['LeafGreen','#4aa54a'],CXD:['Colosseum / XD','#7a5ac4'],D:['Diamond','#6f8fd8'],P:['Pearl','#d98ab8'],Pt:['Platinum','#8d8f98'],HG:['HeartGold','#c9a23a'],SS:['SoulSilver','#9fb0c4'],W:['White','#bdbdbd'],B:['Black','#4a4a52'],W2:['White 2','#a9b4d0'],B2:['Black 2','#3d3f4d'],X:['X','#3b6fc0'],Y:['Y','#c3405a'],AS:['Alpha Sapphire','#2b5fb8'],OR:['Omega Ruby','#c0332c'],SN:['Sun','#f0a02a'],MN:['Moon','#4a5fc0'],US:['Ultra Sun','#e8832a'],UM:['Ultra Moon','#3a4fa8'],GP:["Let's Go, Pikachu!",'#d9b72e'],GE:["Let's Go, Eevee!",'#b9783a'],SW:['Sword','#4f9bd8'],SH:['Shield','#d85a7a'],BD:['Brilliant Diamond','#6f8fd8'],SP:['Shining Pearl','#d98ab8'],PLA:['Legends: Arceus','#6a7f9a'],SL:['Scarlet','#d8532a'],VL:['Violet','#8a4fc0']};
 const BADGES = {
   kanto:{es:['Roca','Cascada','Trueno','Arcoíris','Alma','Pantano','Volcán','Tierra'], en:['Boulder','Cascade','Thunder','Rainbow','Soul','Marsh','Volcano','Earth']},
@@ -274,7 +276,7 @@ function paintBanner() {
   const bd = api.save.trainer.getBadges(h), bdTxt = ok(bd) ? `${bd.badgeCount}/${bd.badges.length}` : '';
   const shinies = mons.filter(m => m.isShiny).length;
   const b = $('banner'); b.style.setProperty('--gc', g[1]); b.replaceChildren(
-    el('div', {class:'bg'}, el('h2', {text:g[0]}), el('div', {class:'sub'}, el('b', {text:tr_.ot}), ` · ${hrs} h ${String(mins).padStart(2, '0')} min`), el('div', {class:'gen', text:`Gen ${gen}`})),
+    el('div', {class:'bg'}, el('h2', {text:gameName(code)}), el('div', {class:'sub'}, el('b', {text:tr_.ot}), ` · ${hrs} h ${String(mins).padStart(2, '0')} min`), el('div', {class:'gen', text:`Gen ${gen}`})),
     el('div', {class:'bparty'}, party().map(x => x.d.isEgg ? el('span', {class:'egg', text:'🥚'}) : sprite(x.d.speciesName, {shiny:x.d.isShiny, anim:true, cls:'sm'}))),
     el('div', {class:'bstats'},
       el('div', {}, el('small', {text:t('money')}), el('b', {text:'₽ ' + (tr_.money ?? 0).toLocaleString()})),
@@ -346,7 +348,7 @@ function tabTrainer(p) {
   const rev = api.save.getSaveRevision(h);
   p.append(el('div', {class:'card'}, el('h3', {text:t('file')}), el('dl', {class:'dl'},
     el('dt', {text:t('file')}), el('dd', {text:fileName}), el('dt', {text:t('fileSize')}), el('dd', {text:(fileSize / 1024).toFixed(0) + ' KB'}),
-    el('dt', {text:t('gameT')}), el('dd', {text:`${(GAMES[code] || [code])[0]} (Gen ${gen})`}), ok(rev) ? [el('dt', {text:t('revision')}), el('dd', {text:JSON.stringify(Object.fromEntries(Object.entries(rev).filter(([k]) => k !== 'success')))})] : null)));
+    el('dt', {text:t('gameT')}), el('dd', {text:`${gameName(code)} (Gen ${gen})`}), ok(rev) ? [el('dt', {text:t('revision')}), el('dd', {text:JSON.stringify(Object.fromEntries(Object.entries(rev).filter(([k]) => k !== 'success')))})] : null)));
 }
 
 /* ---------- Equipo (solo lectura) ---------- */
@@ -362,6 +364,7 @@ function tabTeam(p) {
 const MAP_OF = {R:['hoenn'], S:['hoenn'], E:['hoenn'], FR:['kanto'], LG:['kanto'], C:['johto', 'kantoc'], D:['sinnoh'], P:['sinnoh'], Pt:['sinnoh']};
 const MAP_TITLE = {hoenn:'Hoenn', kanto:'Kanto', johto:'Johto', kantoc:'Kanto', sinnoh:'Sinnoh'};
 const locKey = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+const locDisp = n => lang === 'es' ? ((window.LOC_ES || {})[locKey(n)] || String(n).replace(/^Route (\d+)/, 'Ruta $1').replace(/^Pok[eé]mon Event$/i, 'Evento Pokémon').replace(/^Pok[eé]mon Center$/i, 'Centro Pokémon')) : n;
 function metMons() {
   if (metCache) return metCache;
   const out = [];
@@ -395,8 +398,8 @@ function tabMap(p) {
       let cx = 0, cy = 0, n = pts.length / 2; for (let i = 0; i < pts.length; i += 2) { cx += pts[i]; cy += pts[i + 1]; } cx /= n; cy /= n;
       let bx = pts[0], by = pts[1], bd = 1e9; for (let i = 0; i < pts.length; i += 2) { const dd = (pts[i] - cx) ** 2 + (pts[i + 1] - cy) ** 2; if (dd < bd) { bd = dd; bx = pts[i]; by = pts[i + 1]; } }
       const g = S('g', {class:'mk' + (hit ? ' got' : ''), transform:`translate(${reg.ox + bx * C + C / 2},${reg.oy + by * C + C / 2})`, tabindex:hit ? 0 : -1});
-      const ti = S('title', {}); ti.textContent = name + (hit ? ` (${hit.list.length})` : ''); g.append(ti, S('circle', {r:hit ? R * 1.7 : R * .8}));
-      if (hit) { const tx = S('text', {y:R * .6, 'text-anchor':'middle'}); tx.style.fontSize = R * 1.7 + 'px'; tx.textContent = hit.list.length; g.append(tx); const go = () => { wraps.forEach(w => w.querySelectorAll('.mk.sel').forEach(e => e.classList.remove('sel'))); g.classList.add('sel'); showList(name, hit.list); }; g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
+      const ti = S('title', {}); ti.textContent = locDisp(name) + (hit ? ` (${hit.list.length})` : ''); g.append(ti, S('circle', {r:hit ? R * 1.7 : R * .8}));
+      if (hit) { const tx = S('text', {y:R * .6, 'text-anchor':'middle'}); tx.style.fontSize = R * 1.7 + 'px'; tx.textContent = hit.list.length; g.append(tx); const go = () => { wraps.forEach(w => w.querySelectorAll('.mk.sel').forEach(e => e.classList.remove('sel'))); g.classList.add('sel'); showList(locDisp(name), hit.list); }; g.addEventListener('click', go); g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); }
       marks.push(g);
     });
     marks.sort((a, b) => a.classList.contains('got') - b.classList.contains('got')).forEach(g => svg.append(g));
@@ -406,7 +409,7 @@ function tabMap(p) {
   const rest = [...byLoc.entries()].filter(([k]) => !used.has(k)).map(([, v]) => v).sort((a, b) => a.name.localeCompare(b.name));
   p.append(detail);
   if (regs.length) detail.append(note(t('mapPick')));
-  if (rest.length) p.append(el('h3', {class:'maprest', text:t('mapOther')}), el('div', {class:'locs'}, rest.map(v => el('button', {class:'btn', type:'button', text:`${v.name} (${v.list.length})`, onclick:() => showList(v.name, v.list)}))));
+  if (rest.length) p.append(el('h3', {class:'maprest', text:t('mapOther')}), el('div', {class:'locs'}, rest.map(v => el('button', {class:'btn', type:'button', text:`${locDisp(v.name)} (${v.list.length})`, onclick:() => showList(locDisp(v.name), v.list)}))));
 }
 
 /* ---------- Enlaces con Nuzlocke y TeamSheet ---------- */
@@ -516,7 +519,7 @@ function openTeamSheetImport() {
       el('div', {class:'row end'}, el('button', {class:'btn', type:'button', text:lk('done'), onclick:closeModal}), el('a', {class:'btn primary', href:'pokemon-teamsheet.html', text:lk('openTs')})));
   }});
   openModal(el('h3', {text:lk('tsTitle')}), el('p', {class:'lkinfo', text:lk('tsInfo')}),
-    fld(lk('gen'), el('b', {text:`${gen} · ${(GAMES[code] || [''])[0]}`})), fld(lk('team'), teamSel), warn, chk(lk('rnd'), rnd, v => { rnd = v; }, lk('rndHint')),
+    fld(lk('gen'), el('b', {text:`${gen} · ${gameName(code)}`})), fld(lk('team'), teamSel), warn, chk(lk('rnd'), rnd, v => { rnd = v; }, lk('rndHint')),
     el('div', {class:'row end'}, el('button', {class:'btn', type:'button', text:lk('cancel'), onclick:closeModal}), go));
   upd();
 }
