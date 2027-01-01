@@ -74,7 +74,14 @@ const NATURES = Object.fromEntries(GENS[9].natures.map(n => [n[0], n]));   // [n
 const trType = x => lang === 'es' ? (TYPE_ES[x] || x) : x;
 const trNat = x => lang === 'es' ? (NAT_ES[x] || x) : x;
 const trM = x => lang === 'es' ? (ES.m[x] || x) : x;
-const trI = x => lang === 'es' ? (ES.i[x] || x) : x;
+const trI = x => {
+  if (lang !== 'es') return x;
+  if (ES.i[x]) return ES.i[x];
+  const D = window.ITEMS_ES || {}, hit = D[norm(x)];
+  if (hit) return hit;
+  const m = String(x).match(/^(.*?)\s*([(\[][^)\]]*[)\]])$/);   // sufijos de PKHeX como «(HG/SS)» o «[Z]»
+  return m && D[norm(m[1])] ? D[norm(m[1])] + (/^\[/.test(m[2]) ? '' : ' ' + m[2]) : x;
+};
 const trA = x => lang === 'es' ? (ES.a[x] || x) : x;
 
 let gen = 0;
