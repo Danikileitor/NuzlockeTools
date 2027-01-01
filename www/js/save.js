@@ -74,7 +74,16 @@ const NATURES = Object.fromEntries(GENS[9].natures.map(n => [n[0], n]));   // [n
 const trType = x => lang === 'es' ? (TYPE_ES[x] || x) : x;
 const trNat = x => lang === 'es' ? (NAT_ES[x] || x) : x;
 const trM = x => lang === 'es' ? (ES.m[x] || x) : x;
+const VG = {RD:1, BU:1, YW:2, GN:28, GD:3, SI:3, C:4, R:5, S:5, E:6, FR:7, LG:7, D:8, P:8, Pt:9, HG:10, SS:10, B:11, W:11, CXD:12, B2:14, W2:14, X:15, Y:15, OR:16, AS:16, SN:17, MN:17, US:18, UM:18, GP:19, GE:19, SW:20, SH:20, BD:23, SP:23, PLA:24, SL:25, VL:25};
+const machineName = x => {   // «MT09 - Semilla Bomba» según el juego (MT/MO/DT en castellano; TM/HM/TR en inglés)
+  const m = String(x).match(/^(TM|HM|TR)\s*(\d+)/i);
+  if (!m) return null;
+  const kind = m[1].toLowerCase(), pre = lang === 'es' ? {tm:'MT', hm:'MO', tr:'DT'}[kind] : kind.toUpperCase();
+  const mv = ((window.TM_MOVES || {})[VG[code]] || {})[kind + parseInt(m[2], 10)];
+  return pre + m[2] + (mv ? ' - ' + trM(mv) : '');
+};
 const trI = x => {
+  const mach = machineName(x); if (mach) return mach;
   if (lang !== 'es') return x;
   if (ES.i[x]) return ES.i[x];
   const D = window.ITEMS_ES || {}, hit = D[norm(x)];
