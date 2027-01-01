@@ -285,8 +285,17 @@ function paintBanner() {
       el('span', {class:'dirty' + (dirty ? ' on' : ''), text:dirty ? '● ' + t('unsaved') : t('saved')}),
       el('button', {class:'btn primary', type:'button', onclick:download, text:'⬇ ' + t('download')})));
 }
+const TAB_ICONS = {
+  trainer:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+  team:'<circle cx="12" cy="12" r="9"/><path d="M3 12h6.2M14.8 12H21"/><circle cx="12" cy="12" r="2.8"/>',
+  map:'<path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
+  pc:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><path d="M7 8h4M7 11h7"/>',
+  bag:'<path d="M8 7V5.5A2.5 2.5 0 0 1 10.5 3h3A2.5 2.5 0 0 1 16 5.5V7"/><rect x="5" y="7" width="14" height="14" rx="3"/><path d="M9 13h6"/>',
+  dex:'<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 8h6M9 11h4"/>'
+};
+const tabIcon = k => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('class', 'ic'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = TAB_ICONS[k] || ''; return s; };
 function paintTabs() {
-  $('tabs').replaceChildren(...Object.keys(t('tabs')).map(k => el('button', {class:'tabbtn' + (tab === k ? ' on' : ''), type:'button', role:'tab', 'aria-selected':tab === k, text:t('tabs')[k], onclick:() => { tab = k; paintTabs(); paintPanel(); }})));
+  $('tabs').replaceChildren(...Object.keys(t('tabs')).map(k => el('button', {class:'tabbtn' + (tab === k ? ' on' : ''), type:'button', role:'tab', 'aria-selected':tab === k, onclick:() => { tab = k; paintTabs(); paintPanel(); }}, tabIcon(k), el('span', {text:t('tabs')[k]}))));
 }
 function paintPanel() {
   const p = $('panel'); p.replaceChildren();
