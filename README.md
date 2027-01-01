@@ -60,7 +60,7 @@ www/
 No hay paso de compilación: sirve la carpeta `www/` con cualquier servidor estático, por ejemplo `cd www && python3 -m http.server`.
 
 ## Créditos
-[PKHeX](https://github.com/kwsch/PKHeX), [PokéClicker](https://github.com/pokeclicker/pokeclicker) (mapa de Sinnoh), [pret](https://github.com/pret) (mapas de Hoenn, Kanto y Johto), [@smogon/calc](https://github.com/smogon/damage-calc), [Three.js](https://threejs.org), [Pokemon-3D-api](https://github.com/Pokemon-3D-api/assets), [PokeAPI](https://pokeapi.co) y los sprites de [Pokémon Showdown](https://play.pokemonshowdown.com). Pokémon es una marca de Nintendo, Creatures Inc. y GAME FREAK inc.; este es un proyecto de fans sin ánimo de lucro.
+[PKHeX](https://github.com/kwsch/PKHeX), [PokéClicker](https://github.com/pokeclicker/pokeclicker) (mapa de Sinnoh), [PokéAPI](https://github.com/PokeAPI) (iconos de medallas, nombres de objetos y datos de MT/MO), [pret](https://github.com/pret) (mapas de Hoenn, Kanto y Johto), [@smogon/calc](https://github.com/smogon/damage-calc), [Three.js](https://threejs.org), [Pokemon-3D-api](https://github.com/Pokemon-3D-api/assets), [PokeAPI](https://pokeapi.co) y los sprites de [Pokémon Showdown](https://play.pokemonshowdown.com). Pokémon es una marca de Nintendo, Creatures Inc. y GAME FREAK inc.; este es un proyecto de fans sin ánimo de lucro.
 
 ## Licencia
 GPL-3.0 (ver `LICENSE`).

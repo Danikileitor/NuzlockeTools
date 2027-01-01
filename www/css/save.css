@@ -78,6 +78,9 @@
 .time{display:flex;gap:8px}.time span{display:flex;align-items:center;gap:4px;flex:1;min-width:0}.time input{padding-left:8px;padding-right:4px;min-width:0}.time em{font-style:normal;color:var(--muted);font-size:12px}
 .badges{display:flex;gap:8px;flex-wrap:wrap}
 .badge{background:#0f1118;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;font:inherit;font-weight:600;min-width:104px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:6px}
+.badge img{width:40px;height:40px;object-fit:contain;filter:grayscale(1) brightness(.55);transition:filter .15s}
+.badge.on img{filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 .badge.on{background:linear-gradient(135deg,#0a86d0,#1d5fa8);color:#fff;border-color:#4fb4ff;box-shadow:0 0 12px rgba(45,160,238,.3)}
 .dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0}.dl dt{color:var(--muted)}.dl dd{margin:0;word-break:break-all}
 

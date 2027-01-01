@@ -114,12 +114,15 @@ const BADGES = {
   johto:{es:['Céfiro','Colmena','Llanura','Niebla','Tormenta','Mineral','Glaciar','Dragón'], en:['Zephyr','Hive','Plain','Fog','Storm','Mineral','Glacier','Rising']},
   hoenn:{es:['Piedra','Puño','Dinamo','Calor','Equilibrio','Pluma','Mente','Lluvia'], en:['Stone','Knuckle','Dynamo','Heat','Balance','Feather','Mind','Rain']},
   sinnoh:{es:['Lignito','Bosque','Adoquín','Ciénaga','Reliquia','Mina','Carámbano','Faro'], en:['Coal','Forest','Cobble','Fen','Relic','Mine','Icicle','Beacon']},
-  unova:{es:['Trío','Básica','Insecto','Voltio','Temblor','Jet','Helada','Leyenda'], en:['Trio','Basic','Insect','Bolt','Quake','Jet','Freeze','Legend']}
+  unova:{es:['Trío','Básica','Insecto','Voltio','Temblor','Jet','Helada','Leyenda'], en:['Trio','Basic','Insect','Bolt','Quake','Jet','Freeze','Legend']},
+  kalos:{es:['Bicho','Risco','Retumbo','Planta','Voltio','Hada','Psique','Iceberg'], en:['Bug','Cliff','Rumble','Plant','Voltage','Fairy','Psychic','Iceberg']},
+  galar:{es:['Planta','Agua','Fuego','Lucha','Fantasma','Hada','Roca','Hielo','Siniestro','Dragón'], en:['Grass','Water','Fire','Fighting','Ghost','Fairy','Rock','Ice','Dark','Dragon']}
 };
+const BADGE_IMG = {kanto:1, johto:9, hoenn:17, sinnoh:25, unova:33, kalos:43, galar:51};   // primer icono de cada familia en img/badges/
 const badgeNames = (code, n) => {
-  const fam = ['RD','GN','BU','YW'].includes(code) ? ['kanto'] : ['GD','SI','C','HG','SS'].includes(code) ? ['johto', 'kanto'] : ['R','S','E','FR','LG','AS','OR'].includes(code) ? ['hoenn'] : ['D','P','Pt'].includes(code) ? ['sinnoh'] : ['B','W'].includes(code) ? ['unova'] : null;
-  const list = fam ? fam.flatMap(f => BADGES[f][lang]) : [];
-  return Array.from({length:n}, (_, i) => list[i] || (lang === 'es' ? 'Medalla ' : 'Badge ') + (i + 1));
+  const fam = ['RD','GN','BU','YW'].includes(code) ? ['kanto'] : ['GD','SI','C','HG','SS'].includes(code) ? ['johto', 'kanto'] : ['R','S','E','FR','LG','AS','OR'].includes(code) ? ['hoenn'] : ['D','P','Pt','BD','SP'].includes(code) ? ['sinnoh'] : ['B','W'].includes(code) ? ['unova'] : ['X','Y'].includes(code) ? ['kalos'] : ['SW','SH'].includes(code) ? ['galar'] : null;
+  const list = fam ? fam.flatMap(f => BADGES[f][lang]) : [], img = fam ? fam.flatMap(f => BADGES[f].en.map((_, j) => BADGE_IMG[f] + j)) : [];
+  return Array.from({length:n}, (_, i) => ({name:list[i] || (lang === 'es' ? 'Medalla ' : 'Badge ') + (i + 1), img:img[i]}));
 };
 const MAX_SPECIES = {1:151, 2:251, 3:386, 4:493, 5:649, 6:721, 7:809, 8:905, 9:1025};
 const LANGS = {1:'日本語', 2:'English', 3:'Français', 4:'Italiano', 5:'Deutsch', 7:'Español', 8:'한국어', 9:'简体中文', 10:'繁體中文'};
@@ -358,7 +361,7 @@ function tabTrainer(p) {
   if (ok(bd) && bd.badges.length) {
     const nm = badgeNames(code, bd.badges.length), bc = el('div', {class:'card'}, el('h3', {text:t('badges')}));
     const row = el('div', {class:'badges'});
-    bd.badges.forEach((on, i) => row.append(el('button', {class:'badge' + (on ? ' on' : ''), type:'button', text:nm[i], onclick:ev => { if (run(api.save.trainer.setBadge(h, i, !ev.currentTarget.classList.contains('on')), true)) { paintPanel(); paintBanner(); } }})));
+    bd.badges.forEach((on, i) => row.append(el('button', {class:'badge' + (on ? ' on' : ''), type:'button', title:nm[i].name, onclick:ev => { if (run(api.save.trainer.setBadge(h, i, !ev.currentTarget.classList.contains('on')), true)) { paintPanel(); paintBanner(); } }}, nm[i].img ? el('img', {src:`img/badges/${nm[i].img}.png`, alt:'', width:40, height:40, loading:'lazy'}) : '', el('span', {text:nm[i].name}))));
     bc.append(row); p.append(bc);
   }
   const rev = api.save.getSaveRevision(h);
