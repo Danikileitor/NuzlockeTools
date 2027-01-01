@@ -345,6 +345,7 @@ function tabTeam(p) {
   const list = party();
   p.append(note(t('teamNote')));
   if (!list.length) { p.append(note(t('teamEmpty'))); return; }
+  p.append(el('div', {class:'lkbar'}, el('button', {class:'btn primary', type:'button', text:'→ ' + lk('toTs'), onclick:openTeamSheetImport})));
   p.append(el('div', {class:'cards'}, list.map(({d}) => monCard(d, {actions:el('div', {class:'macts'}, el('button', {class:'btn', type:'button', text:t('copySd'), onclick:() => copyText(showdownOf(d))}))}))));
 }
 
@@ -362,6 +363,7 @@ function metMons() {
 function tabMap(p) {
   if (gen < 2 || (gen === 2 && code !== 'C')) { p.append(note(t('mapNoMeta'))); return; }
   p.append(note(t('mapNote')));
+  p.append(el('div', {class:'lkbar'}, el('button', {class:'btn primary', type:'button', text:'→ ' + lk('toNz'), onclick:openNuzlockeImport})));
   const all = metMons(), byLoc = new Map();
   all.forEach(x => { const k = locKey(x.d.metLocationName); if (!byLoc.has(k)) byLoc.set(k, {name:x.d.metLocationName, list:[]}); byLoc.get(k).list.push(x); });
   const regs = (MAP_OF[code] || []).map(k => [k, (window.REGION_MAPS || {})[k]]).filter(r => r[1]);
@@ -396,6 +398,118 @@ function tabMap(p) {
   p.append(detail);
   if (regs.length) detail.append(note(t('mapPick')));
   if (rest.length) p.append(el('h3', {class:'maprest', text:t('mapOther')}), el('div', {class:'locs'}, rest.map(v => el('button', {class:'btn', type:'button', text:`${v.name} (${v.list.length})`, onclick:() => showList(v.name, v.list)}))));
+}
+
+/* ---------- Enlaces con Nuzlocke y TeamSheet ---------- */
+const LK = {
+  es: {toNz:'Importar a Nuzlocke', toTs:'Enviar a TeamSheet', nzTitle:'Importar capturas a Nuzlocke', tsTitle:'Enviar equipo a TeamSheet',
+    game:'Juego de la partida', gameAuto:'Asignado automáticamente según tu save; cámbialo si no es correcto.', rnd:'Modo Randomlocke', rndHint:'Se comparte entre Nuzlocke, TeamSheet y la calculadora.',
+    overwrite:'Sobrescribir zonas que ya tienen un Pokémon', custom:'Crear puntos personales para lugares sin zona (cuevas, edificios…)',
+    sumZones:n => `${n} Pokémon se guardarán en zonas del juego`, sumCustom:n => `${n} en puntos personales nuevos`, sumOver:n => `${n} reemplazarán un Pokémon ya guardado`,
+    sumKeep:n => `${n} zonas ya tenían Pokémon y se conservan`, sumDup:n => `${n} omitidos por haber varios en la misma zona (se guarda uno por zona)`, sumSkip:n => `${n} omitidos (eventos, intercambios o sin lugar)`,
+    nothing:'No hay nada que importar con estos ajustes.', confirm:'Confirmar', cancel:'Cancelar', done:'Hecho', openNz:'Abrir Nuzlocke', openTs:'Abrir TeamSheet',
+    nzOk:n => `${n} capturas guardadas en Nuzlocke.`, gen:'Generación', team:'Equipo de destino', teamN:n => `Equipo ${n}`, tsInfo:'Los 6 huecos de ese equipo se sustituirán por los Pokémon de tu equipo (se guarda en la pestaña «Propio»).',
+    tsOk:n => `${n} Pokémon enviados a TeamSheet.`, tsReplace:'Ese equipo ya tiene Pokémon: se reemplazarán.', noGame:'Este juego no existe en Nuzlocke todavía.', tsBlank:n => `${n} no se pudo convertir y quedó vacío.`, noParty:'No hay Pokémon en el equipo.'},
+  en: {toNz:'Import to Nuzlocke', toTs:'Send to TeamSheet', nzTitle:'Import captures to Nuzlocke', tsTitle:'Send team to TeamSheet',
+    game:'Game of the run', gameAuto:'Auto-assigned from your save; change it if it is wrong.', rnd:'Randomlocke mode', rndHint:'Shared across Nuzlocke, TeamSheet and the damage calculator.',
+    overwrite:'Overwrite zones that already have a Pokémon', custom:'Create custom points for places without a zone (caves, buildings…)',
+    sumZones:n => `${n} Pokémon will be saved to game zones`, sumCustom:n => `${n} into new custom points`, sumOver:n => `${n} will replace an already saved Pokémon`,
+    sumKeep:n => `${n} zones already had a Pokémon and are kept`, sumDup:n => `${n} skipped because several share a zone (one per zone is kept)`, sumSkip:n => `${n} skipped (events, trades or no location)`,
+    nothing:'Nothing to import with these settings.', confirm:'Confirm', cancel:'Cancel', done:'Done', openNz:'Open Nuzlocke', openTs:'Open TeamSheet',
+    nzOk:n => `${n} captures saved to Nuzlocke.`, gen:'Generation', team:'Target team', teamN:n => `Team ${n}`, tsInfo:'The 6 slots of that team will be replaced with your party (saved in the “Own” tab).',
+    tsOk:n => `${n} Pokémon sent to TeamSheet.`, tsReplace:'That team already has Pokémon: they will be replaced.', noGame:'This game does not exist in Nuzlocke yet.', tsBlank:n => `${n} could not be converted and was left empty.`, noParty:'There are no Pokémon in the party.'}
+};
+const lk = k => LK[lang][k];
+const NZ_ID = {RD:'red', BU:'blue', YW:'yellow', GD:'gold', SI:'silver', C:'crystal', R:'ruby', S:'sapphire', E:'emerald', FR:'firered', LG:'leafgreen', D:'diamond', P:'pearl', Pt:'platinum', HG:'heartgold', SS:'soulsilver', B:'black', W:'white', B2:'black2', W2:'white2', X:'x', Y:'y', OR:'omegaruby', AS:'alphasapphire', SN:'sun', MN:'moon', US:'ultrasun', UM:'ultramoon', GP:'letsgopikachu', GE:'letsgoeevee', SW:'sword', SH:'shield', BD:'bdiamond', SP:'spearl', SL:'scarlet', VL:'violet'};
+const loadScript = src => new Promise((res, rej) => { const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = rej; document.head.append(s); });
+const lsGet = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
+const SKIP_LOC = /event|trade|transfer|link|gift|egg|fateful|^-?\d+$/i;
+const chk = (label, checked, on, hint) => { const i = el('input', {type:'checkbox'}); i.checked = checked; i.onchange = () => on(i.checked); return el('label', {class:'lkchk'}, i, el('span', {text:label}), hint ? el('small', {text:hint}) : ''); };
+const sel = (opts, val, on) => { const s = el('select', {}, opts.map(([v, l]) => el('option', {value:v, text:l}))); s.value = val; s.onchange = () => on(s.value); return s; };
+const fld = (label, node, hint) => el('div', {class:'fld lkf'}, el('label', {text:label}), node, hint ? el('small', {text:hint}) : '');
+
+async function openNuzlockeImport() {
+  if (!window.NZ) { try { await loadScript('js/nuzlocke-data.js'); } catch (e) { return toast('Error'); } }
+  const games = NZ.G.filter(g => !g.nodata || true);
+  let gid = NZ_ID[code] || games.find(g => g.gen === gen).id, over = false, cust = true, rnd = PMRandom.get();
+  const out = el('div', {class:'lksum'});
+  const plan = () => {
+    const G = NZ.G.find(g => g.id === gid), db = lsGet('nuzlocke-v1', {}), st = db[gid] || {c:{}, custom:[]};
+    const byName = new Map(G.loc.filter(l => l.k !== 'starter').map(l => [locKey(l.en), l]));
+    const taken = new Set(), todo = [], cs = {zones:0, custom:0, over:0, keep:0, dup:0, skip:0}, used = new Set();
+    const sorted = [...metMons()].sort((a, b) => (a.where === t('tabs').team ? 0 : 1) - (b.where === t('tabs').team ? 0 : 1));
+    for (const x of sorted) {
+      const name = x.d.metLocationName, key = locKey(name);
+      if (!key || SKIP_LOC.test(name) || !x.d.species) { cs.skip++; continue; }
+      const zone = byName.get(key), rec = {p:x.d.species, n:x.d.nickname && x.d.nickname.toUpperCase() !== String(x.d.speciesName).toUpperCase() ? x.d.nickname : '', s:'caught'};
+      const id = zone ? zone.k : 'n:' + key;
+      if (taken.has(id)) { cs.dup++; continue; }
+      if (zone) {
+        const ex = st.c[zone.k];
+        if (ex && ex.p) { if (!over) { cs.keep++; continue; } cs.over++; }
+        taken.add(id); todo.push({k:zone.k, rec}); cs.zones++;
+      } else {
+        if (!cust) { cs.skip++; continue; }
+        const old = (st.custom || []).find(c => locKey(c.n) === key);
+        if (old) { const ex = st.c[old.k]; if (ex && ex.p && !over) { cs.keep++; continue; } taken.add(id); todo.push({k:old.k, rec}); cs.zones++; continue; }
+        taken.add(id); todo.push({custom:name, rec}); cs.custom++;
+      }
+    }
+    return {todo, cs};
+  };
+  const paint = () => {
+    const {todo, cs} = plan(), lines = [];
+    if (cs.zones) lines.push(lk('sumZones')(cs.zones)); if (cs.custom) lines.push(lk('sumCustom')(cs.custom)); if (cs.over) lines.push(lk('sumOver')(cs.over));
+    if (cs.keep) lines.push(lk('sumKeep')(cs.keep)); if (cs.dup) lines.push(lk('sumDup')(cs.dup)); if (cs.skip) lines.push(lk('sumSkip')(cs.skip));
+    out.replaceChildren(el('ul', {}, (lines.length ? lines : [lk('nothing')]).map(l => el('li', {text:l}))));
+    go.disabled = !todo.length;
+  };
+  const go = el('button', {class:'btn primary', type:'button', text:lk('confirm'), onclick:() => {
+    const {todo} = plan(), db = lsGet('nuzlocke-v1', {}), G = db[gid] || (db[gid] = {c:{}, custom:[], random:false});
+    G.c = G.c || {}; G.custom = G.custom || [];
+    todo.forEach((x, i) => { let k = x.k; if (x.custom) { k = 'c' + Date.now() + '_' + i; G.custom.push({k, n:x.custom}); } G.c[k] = x.rec; });
+    PMRandom.set(rnd);
+    if (!lsSet('nuzlocke-v1', db)) return toast('Error');
+    openModal(el('h3', {text:lk('nzTitle')}), el('p', {text:lk('nzOk')(todo.length)}), el('div', {class:'row end'}, el('button', {class:'btn', type:'button', text:lk('done'), onclick:closeModal}), el('a', {class:'btn primary', href:'nuzlocke.html#' + gid, text:lk('openNz')})));
+  }});
+  const gameSel = sel(games.map(g => [g.id, (lang === 'es' ? g.es : g.en) + ' (' + g.gen + ')']), gid, v => { gid = v; paint(); });
+  openModal(el('h3', {text:lk('nzTitle')}), fld(lk('game'), gameSel, lk('gameAuto')),
+    chk(lk('overwrite'), over, v => { over = v; paint(); }), chk(lk('custom'), cust, v => { cust = v; paint(); }), chk(lk('rnd'), rnd, v => { rnd = v; }, lk('rndHint')),
+    out, el('div', {class:'row end'}, el('button', {class:'btn', type:'button', text:lk('cancel'), onclick:closeModal}), go));
+  paint();
+}
+
+function openTeamSheetImport() {
+  const list = party();
+  if (!list.length) return toast(lk('noParty'));
+  const KEY = 'pokemon-teamsheet-own-v1', PREF = 'rival-team-gen9-prefs';
+  const own = lsGet(KEY, {}), gd = own[gen], hasTeam = n => { const x = gd && Array.isArray(gd.t) ? gd.t[n] : null; return !!(x && x.some(s => s && s.sp)); };
+  let slot = 0; while (slot < 2 && hasTeam(slot)) slot++;
+  let rnd = PMRandom.get();
+  const warn = el('small', {class:'lkwarn'}), upd = () => { warn.textContent = hasTeam(slot) ? lk('tsReplace') : ''; };
+  const teamSel = sel([0, 1, 2].map(n => [String(n), lk('teamN')(n + 1) + (hasTeam(n) ? ' •' : '')]), String(slot), v => { slot = +v; upd(); });
+  const canon = (kind, name) => { const x = lookup(kind).get(norm(name || '')); return x ? (typeof x === 'string' ? x : Array.isArray(x) ? x[0] : x.n) : ''; };
+  const conv = d => {
+    const sp = canon('species', d.speciesName); if (!sp) return null;
+    const nick = d.nickname && norm(d.nickname) !== norm(d.speciesName) ? d.nickname : '';
+    return {sp, ab:gen >= 3 && d.ability > 0 ? d.abilityName || '' : '', item:gen >= 2 && d.heldItem > 0 ? canon('items', d.heldItemName) : '', nat:gen >= 3 ? d.natureName || '' : '', nick, mv:[0, 1, 2, 3].map(j => { const m = (d.moveNames || [])[j]; return m && m !== '(None)' ? canon('moves', m) : ''; })};
+  };
+  const go = el('button', {class:'btn primary', type:'button', text:lk('confirm'), onclick:() => {
+    const res = list.slice(0, 6).map(x => conv(x.d)), blank = () => ({sp:'', ab:'', item:'', nat:'', nick:'', mv:['', '', '', '']});
+    const team = Array.from({length:6}, (_, i) => res[i] || blank()), bad = res.filter(r => !r).length;
+    const all = lsGet(KEY, {}); let g = all[gen]; if (Array.isArray(g)) g = {a:0, t:[g]}; if (!g || !Array.isArray(g.t)) g = {a:0, t:[]}; while (g.t.length < 3) g.t.push(null);
+    g.t[slot] = team; g.a = slot; all[gen] = g;
+    const pr = lsGet(PREF, {}); Object.assign(pr, {gen, view:'own', side:'own', random:rnd});
+    PMRandom.set(rnd);
+    if (!lsSet(KEY, all) || !lsSet(PREF, pr)) return toast('Error');
+    openModal(el('h3', {text:lk('tsTitle')}), el('p', {text:lk('tsOk')(res.filter(Boolean).length)}), bad ? el('p', {class:'lkwarn', text:lk('tsBlank')(bad)}) : '',
+      el('div', {class:'row end'}, el('button', {class:'btn', type:'button', text:lk('done'), onclick:closeModal}), el('a', {class:'btn primary', href:'pokemon-teamsheet.html', text:lk('openTs')})));
+  }});
+  openModal(el('h3', {text:lk('tsTitle')}), el('p', {class:'lkinfo', text:lk('tsInfo')}),
+    fld(lk('gen'), el('b', {text:`${gen} · ${(GAMES[code] || [''])[0]}`})), fld(lk('team'), teamSel), warn, chk(lk('rnd'), rnd, v => { rnd = v; }, lk('rndHint')),
+    el('div', {class:'row end'}, el('button', {class:'btn', type:'button', text:lk('cancel'), onclick:closeModal}), go));
+  upd();
 }
 
 /* ---------- PC ---------- */
