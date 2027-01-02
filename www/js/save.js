@@ -386,8 +386,8 @@ function tabTeam(p) {
 const MAP_OF = {R:['hoenn'], S:['hoenn'], E:['hoenn'], OR:['hoenn'], AS:['hoenn'], FR:['kanto'], LG:['kanto'], GP:['kanto'], GE:['kanto'], C:['johto', 'kantoc'], HG:['johto', 'kantoc'], SS:['johto', 'kantoc'],
   D:['sinnoh'], P:['sinnoh'], Pt:['sinnoh'], BD:['sinnoh'], SP:['sinnoh'], B:['unova'], W:['unova'], B2:['unova'], W2:['unova'], X:['kalos'], Y:['kalos'],
   SN:['alola-melemele', 'alola-akala', 'alola-ulaula', 'alola-poni'], MN:['alola-melemele', 'alola-akala', 'alola-ulaula', 'alola-poni'], US:['alola-melemele', 'alola-akala', 'alola-ulaula', 'alola-poni'], UM:['alola-melemele', 'alola-akala', 'alola-ulaula', 'alola-poni'],
-  SW:['galar-south', 'galar-north', 'galar-isle-of-armor', 'galar-crown-tundra'], SH:['galar-south', 'galar-north', 'galar-isle-of-armor', 'galar-crown-tundra'], PLA:['hisui']};
-const MAP_TITLE = {hoenn:['Hoenn', 'Hoenn'], kanto:['Kanto', 'Kanto'], johto:['Johto', 'Johto'], kantoc:['Kanto', 'Kanto'], sinnoh:['Sinnoh', 'Sinnoh'], unova:['Teselia', 'Unova'], kalos:['Kalos', 'Kalos'], hisui:['Hisui', 'Hisui'],
+  SW:['galar-south', 'galar-north', 'galar-isle-of-armor', 'galar-crown-tundra'], SH:['galar-south', 'galar-north', 'galar-isle-of-armor', 'galar-crown-tundra'], SL:['paldea'], VL:['paldea'], PLA:['hisui']};
+const MAP_TITLE = {hoenn:['Hoenn', 'Hoenn'], kanto:['Kanto', 'Kanto'], johto:['Johto', 'Johto'], kantoc:['Kanto', 'Kanto'], sinnoh:['Sinnoh', 'Sinnoh'], unova:['Teselia', 'Unova'], kalos:['Kalos', 'Kalos'], hisui:['Hisui', 'Hisui'], paldea:['Paldea (posiciones aproximadas)', 'Paldea (approximate positions)'],
   'alola-melemele':['Melemele', 'Melemele'], 'alola-akala':['Akala', 'Akala'], 'alola-ulaula':['Ula-Ula', 'Ula\'ula'], 'alola-poni':['Poni', 'Poni'],
   'galar-south':['Galar sur', 'South Galar'], 'galar-north':['Galar norte', 'North Galar'], 'galar-isle-of-armor':['Isla de la Armadura', 'Isle of Armor'], 'galar-crown-tundra':['Nevada de la Corona', 'Crown Tundra']};
 const locKey = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
@@ -430,7 +430,7 @@ function tabMap(p) {
       marks.push(g);
     });
     marks.sort((a, b) => a.classList.contains('got') - b.classList.contains('got')).forEach(g => svg.append(g));
-    const w = el('div', {class:'mapwrap'}, regs.length > 1 ? el('h3', {class:'maptitle', text:MAP_TITLE[key][lang === 'es' ? 0 : 1]}) : '', svg); wraps.push(w);
+    const w = el('div', {class:'mapwrap'}, (regs.length > 1 || key === 'paldea') ? el('h3', {class:'maptitle', text:MAP_TITLE[key][lang === 'es' ? 0 : 1]}) : '', svg); wraps.push(w);
   });
   if (regs.length) { bar.append(el('b', {text:`${used.size}`}), ' ' + t('mapZones')); p.append(bar, ...wraps); } else p.append(note(t('mapNoRegion')));
   const rest = [...byLoc.entries()].filter(([k]) => !used.has(k)).map(([, v]) => v).sort((a, b) => a.name.localeCompare(b.name));
