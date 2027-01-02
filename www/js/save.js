@@ -118,10 +118,13 @@ const BADGES = {
   kalos:{es:['Bicho','Risco','Retumbo','Planta','Voltio','Hada','Psique','Iceberg'], en:['Bug','Cliff','Rumble','Plant','Voltage','Fairy','Psychic','Iceberg']},
   galar:{es:['Planta','Agua','Fuego','Lucha','Fantasma','Hada','Roca','Hielo','Siniestro','Dragón'], en:['Grass','Water','Fire','Fighting','Ghost','Fairy','Rock','Ice','Dark','Dragon']}
 };
-const BADGE_IMG = {kanto:1, johto:9, hoenn:17, sinnoh:25, unova:33, kalos:43, galar:51};   // primer icono de cada familia en img/badges/
+BADGES.b2w2 = {es:['Básica','Tóxica','Insecto','Voltio','Temblor','Jet','Leyenda','Ola'], en:['Basic','Toxic','Insect','Bolt','Quake','Jet','Legend','Wave']};
+BADGES.paldea = {es:['Bicho','Planta','Eléctrico','Agua','Normal','Fantasma','Psíquico','Hielo'], en:['Bug','Grass','Electric','Water','Normal','Ghost','Psychic','Ice']};
+const BADGE_IMG = {kanto:[1, 2, 3, 4, 5, 6, 7, 8], johto:[9, 10, 11, 12, 13, 14, 15, 16], hoenn:[17, 18, 19, 20, 21, 22, 23, 24], sinnoh:[25, 26, 27, 28, 29, 30, 31, 32],
+  unova:[33, 34, 36, 37, 38, 39, 40, 41], b2w2:[34, 35, 36, 37, 38, 39, 41, 42], kalos:[43, 44, 45, 46, 47, 48, 49, 50], galar:[51, 52, 53, 54, 55, 56, 57, 58, 59, 60], paldea:[70, 71, 72, 73, 74, 75, 76, 77]};   // ids de img/badges/ (PokeAPI/sprites)   // primer icono de cada familia en img/badges/
 const badgeNames = (code, n) => {
-  const fam = ['RD','GN','BU','YW'].includes(code) ? ['kanto'] : ['GD','SI','C','HG','SS'].includes(code) ? ['johto', 'kanto'] : ['R','S','E','FR','LG','AS','OR'].includes(code) ? ['hoenn'] : ['D','P','Pt','BD','SP'].includes(code) ? ['sinnoh'] : ['B','W'].includes(code) ? ['unova'] : ['X','Y'].includes(code) ? ['kalos'] : ['SW','SH'].includes(code) ? ['galar'] : null;
-  const list = fam ? fam.flatMap(f => BADGES[f][lang]) : [], img = fam ? fam.flatMap(f => BADGES[f].en.map((_, j) => BADGE_IMG[f] + j)) : [];
+  const fam = ['RD','GN','BU','YW','GP','GE'].includes(code) ? ['kanto'] : ['GD','SI','C','HG','SS'].includes(code) ? ['johto', 'kanto'] : ['R','S','E','FR','LG','AS','OR'].includes(code) ? ['hoenn'] : ['D','P','Pt','BD','SP'].includes(code) ? ['sinnoh'] : ['B','W'].includes(code) ? ['unova'] : ['B2','W2'].includes(code) ? ['b2w2'] : ['SL','VL'].includes(code) ? ['paldea'] : ['X','Y'].includes(code) ? ['kalos'] : ['SW','SH'].includes(code) ? ['galar'] : null;
+  const list = fam ? fam.flatMap(f => BADGES[f][lang]) : [], img = fam ? fam.flatMap(f => BADGE_IMG[f]) : [];
   return Array.from({length:n}, (_, i) => ({name:list[i] || (lang === 'es' ? 'Medalla ' : 'Badge ') + (i + 1), img:img[i]}));
 };
 const MAX_SPECIES = {1:151, 2:251, 3:386, 4:493, 5:649, 6:721, 7:809, 8:905, 9:1025};
