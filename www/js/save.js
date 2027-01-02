@@ -26,7 +26,7 @@ const I = {
     loadEngine:'Cargando el motor PKHeX (unos 23 MB sin comprimir, solo la primera vez)…', reading:'Leyendo la partida…',
     errEngine:'No se pudo cargar el motor PKHeX: ', errFormat:'No se reconoce el formato del archivo. Prueba con el archivo de guardado de la partida (.sav, .srm, .dsv, .dat…), no con la ROM ni con un estado de guardado del emulador.', errRead:'No se pudo leer la partida: ',
     tabs:{trainer:'Entrenador', team:'Equipo', map:'Mapa', pc:'PC', bag:'Mochila', dex:'Pokédex'},
-    mapNote:'Mapa de la región con una marca por cada zona. Las zonas donde has capturado Pokémon se marcan en azul; púlsalas para ver cuáles. El lugar sale del dato «lugar de captura» de cada Pokémon en la partida.', mapNoRegion:'Este juego no tiene mapa en la web todavía (solo Rubí/Zafiro/Esmeralda, Rojo Fuego/Verde Hoja, Cristal y Diamante/Perla/Platino). Aquí tienes los lugares de captura agrupados.', mapNoMeta:'Este juego no guarda el lugar de captura de los Pokémon (en Gen 2 solo Cristal).', mapZones:'zonas con capturas', mapPick:'Pulsa una marca azul para ver los Pokémon capturados allí.', mapOther:'Otros lugares (sin marca en el mapa)', mapLoading:'Leyendo los lugares de captura…', mapEmpty:'No hay Pokémon con lugar de captura.',
+    mapNote:'Mapa de la región con una marca por cada zona. Las zonas donde has capturado Pokémon se marcan en azul; púlsalas para ver cuáles. El lugar sale del dato «lugar de captura» de cada Pokémon en la partida.', mapNoRegion:'Este juego no tiene mapa en la web todavía (Gen 1 y 2, salvo Cristal, no guardan el lugar de captura). Aquí tienes los lugares de captura agrupados.', mapNoMeta:'Este juego no guarda el lugar de captura de los Pokémon (en Gen 2 solo Cristal).', mapZones:'zonas con capturas', mapPick:'Pulsa una marca azul para ver los Pokémon capturados allí.', mapOther:'Otros lugares (sin marca en el mapa)', mapLoading:'Leyendo los lugares de captura…', mapEmpty:'No hay Pokémon con lugar de captura.',
     download:'Descargar guardado', another:'Cargar otra partida', unsaved:'Cambios sin descargar', saved:'Sin cambios',
     played:'Tiempo de juego', money:'Dinero', id:'ID', badges:'Medallas', pokemon:'Pokémon', shinies:'Shiny', dexSeen:'Vistos', dexCaught:'Capturados', eggs:'Huevos',
     lv:'Nv.', ability:'Habilidad', nature:'Naturaleza', item:'Objeto', noItem:'Sin objeto', stats:['PS', 'Ataque', 'Defensa', 'At. Esp.', 'Def. Esp.', 'Velocidad'], statsS:['PS','Atq','Def','AtE','DfE','Vel'], total:'Total',
@@ -46,7 +46,7 @@ const I = {
     loadEngine:'Loading the PKHeX engine (about 23 MB uncompressed, first time only)…', reading:'Reading the save…',
     errEngine:'Could not load the PKHeX engine: ', errFormat:'File format not recognised. Use the game’s save file (.sav, .srm, .dsv, .dat…), not the ROM or an emulator save state.', errRead:'Could not read the save: ',
     tabs:{trainer:'Trainer', team:'Team', map:'Map', pc:'PC', bag:'Bag', dex:'Pokédex'},
-    mapNote:'Region map with a marker per zone. Zones where you caught Pokémon are blue; click them to see which. The place comes from each Pokémon\'s "met location" in the save.', mapNoRegion:'This game has no map on the site yet (only Ruby/Sapphire/Emerald, FireRed/LeafGreen, Crystal and Diamond/Pearl/Platinum). Here are the capture locations grouped.', mapNoMeta:'This game does not store where Pokémon were caught (in Gen 2 only Crystal).', mapZones:'zones with captures', mapPick:'Click a blue marker to see the Pokémon caught there.', mapOther:'Other places (not on the map)', mapLoading:'Reading capture locations…', mapEmpty:'No Pokémon with a capture location.',
+    mapNote:'Region map with a marker per zone. Zones where you caught Pokémon are blue; click them to see which. The place comes from each Pokémon\'s "met location" in the save.', mapNoRegion:'This game has no map on the site yet (Gen 1 and 2, except Crystal, do not store the capture location). Here are the capture locations grouped.', mapNoMeta:'This game does not store where Pokémon were caught (in Gen 2 only Crystal).', mapZones:'zones with captures', mapPick:'Click a blue marker to see the Pokémon caught there.', mapOther:'Other places (not on the map)', mapLoading:'Reading capture locations…', mapEmpty:'No Pokémon with a capture location.',
     download:'Download save', another:'Load another save', unsaved:'Unsaved changes', saved:'No changes',
     played:'Play time', money:'Money', id:'ID', badges:'Badges', pokemon:'Pokémon', shinies:'Shiny', dexSeen:'Seen', dexCaught:'Caught', eggs:'Eggs',
     lv:'Lv.', ability:'Ability', nature:'Nature', item:'Item', noItem:'No item', stats:['HP', 'Attack', 'Defense', 'Sp. Atk', 'Sp. Def', 'Speed'], statsS:['HP','Atk','Def','SpA','SpD','Spe'], total:'Total',
@@ -383,8 +383,13 @@ function tabTeam(p) {
 }
 
 /* ---------- Mapa (lugares de captura) ---------- */
-const MAP_OF = {R:['hoenn'], S:['hoenn'], E:['hoenn'], FR:['kanto'], LG:['kanto'], C:['johto', 'kantoc'], D:['sinnoh'], P:['sinnoh'], Pt:['sinnoh']};
-const MAP_TITLE = {hoenn:'Hoenn', kanto:'Kanto', johto:'Johto', kantoc:'Kanto', sinnoh:'Sinnoh'};
+const MAP_OF = {R:['hoenn'], S:['hoenn'], E:['hoenn'], OR:['hoenn'], AS:['hoenn'], FR:['kanto'], LG:['kanto'], GP:['kanto'], GE:['kanto'], C:['johto', 'kantoc'], HG:['johto', 'kantoc'], SS:['johto', 'kantoc'],
+  D:['sinnoh'], P:['sinnoh'], Pt:['sinnoh'], BD:['sinnoh'], SP:['sinnoh'], B:['unova'], W:['unova'], B2:['unova'], W2:['unova'], X:['kalos'], Y:['kalos'],
+  SN:['alola-melemele', 'alola-akala', 'alola-ulaula', 'alola-poni'], MN:['alola-melemele', 'alola-akala', 'alola-ulaula', 'alola-poni'], US:['alola-melemele', 'alola-akala', 'alola-ulaula', 'alola-poni'], UM:['alola-melemele', 'alola-akala', 'alola-ulaula', 'alola-poni'],
+  SW:['galar-south', 'galar-north', 'galar-isle-of-armor', 'galar-crown-tundra'], SH:['galar-south', 'galar-north', 'galar-isle-of-armor', 'galar-crown-tundra'], PLA:['hisui']};
+const MAP_TITLE = {hoenn:['Hoenn', 'Hoenn'], kanto:['Kanto', 'Kanto'], johto:['Johto', 'Johto'], kantoc:['Kanto', 'Kanto'], sinnoh:['Sinnoh', 'Sinnoh'], unova:['Teselia', 'Unova'], kalos:['Kalos', 'Kalos'], hisui:['Hisui', 'Hisui'],
+  'alola-melemele':['Melemele', 'Melemele'], 'alola-akala':['Akala', 'Akala'], 'alola-ulaula':['Ula-Ula', 'Ula\'ula'], 'alola-poni':['Poni', 'Poni'],
+  'galar-south':['Galar sur', 'South Galar'], 'galar-north':['Galar norte', 'North Galar'], 'galar-isle-of-armor':['Isla de la Armadura', 'Isle of Armor'], 'galar-crown-tundra':['Nevada de la Corona', 'Crown Tundra']};
 const locKey = n => String(n || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
 const locDisp = n => lang === 'es' ? ((window.LOC_ES || {})[locKey(n)] || String(n).replace(/^Route (\d+)/, 'Ruta $1').replace(/^Pok[eé]mon Event$/i, 'Evento Pokémon').replace(/^Pok[eé]mon Center$/i, 'Centro Pokémon')) : n;
 function metMons() {
@@ -425,7 +430,7 @@ function tabMap(p) {
       marks.push(g);
     });
     marks.sort((a, b) => a.classList.contains('got') - b.classList.contains('got')).forEach(g => svg.append(g));
-    const w = el('div', {class:'mapwrap'}, regs.length > 1 ? el('h3', {class:'maptitle', text:MAP_TITLE[key]}) : '', svg); wraps.push(w);
+    const w = el('div', {class:'mapwrap'}, regs.length > 1 ? el('h3', {class:'maptitle', text:MAP_TITLE[key][lang === 'es' ? 0 : 1]}) : '', svg); wraps.push(w);
   });
   if (regs.length) { bar.append(el('b', {text:`${used.size}`}), ' ' + t('mapZones')); p.append(bar, ...wraps); } else p.append(note(t('mapNoRegion')));
   const rest = [...byLoc.entries()].filter(([k]) => !used.has(k)).map(([, v]) => v).sort((a, b) => a.name.localeCompare(b.name));
